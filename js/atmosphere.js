@@ -1,6 +1,6 @@
 /* Geomagnetic activity, and what it does to the air at satellite height.
 
-   One shared state (NR.storm) drives the 3D scene, the readouts and the density chart.
+   One shared state (NR.storm) drives the 3D scene and the readouts beside it.
 
    Physics, simplified but not invented:
    - Density: Bates-Walker profile above 120 km with the US Standard Atmosphere 1976
@@ -89,81 +89,4 @@
     text('[data-launch]', st.active ? (reduce ? 'End the storm' : 'Storm on its way') : 'Launch a solar storm');
     if (st.active && !reduce && st.front < 3) text('[data-launch]', st.rear > 3 ? 'Storm at the Earth' : 'Recovering');
   });
-
-  /* ---------- density chart ---------- */
-  var svg = document.getElementById('density');
-  if (!svg) return;
-  var NSV = 'http://www.w3.org/2000/svg', Z0 = 200, Z1 = 600, D0 = -13.3, D1 = -9.2;
-  var box = svg.parentNode, tip = box.querySelector('.tip'), W = 0, H = 0, hover = null;
-  var M = { l: 58, r: 18, t: 14, b: 46 };
-  function X(rho) { return M.l + (Math.log(rho) / Math.LN10 - D0) / (D1 - D0) * (W - M.l - M.r); }
-  function Y(z) { return H - M.b - (z - Z0) / (Z1 - Z0) * (H - M.t - M.b); }
-  function add(tag, at, txt) {
-    var e = document.createElementNS(NSV, tag);
-    for (var k in at) e.setAttribute(k, at[k]);
-    if (txt != null) e.textContent = txt;
-    svg.appendChild(e); return e;
-  }
-  function pts(kp) {
-    var a = [];
-    for (var z = Z0; z <= Z1; z += 10) a.push(X(density(z, kp)).toFixed(1) + ',' + Y(z).toFixed(1));
-    return a;
-  }
-  var el = {};
-  function frame() {
-    W = svg.clientWidth; H = svg.clientHeight;
-    if (!W) return;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.textContent = '';
-    for (var z = 200; z <= 600; z += 100) {
-      add('line', { x1: M.l, x2: W - M.r, y1: Y(z), y2: Y(z), 'class': 'grid' });
-      add('text', { x: M.l - 10, y: Y(z) + 4, 'text-anchor': 'end', 'class': 'tick' }, z + (z === 600 ? ' km' : ''));
-    }
-    [[-13, '10⁻¹³'], [-12, '10⁻¹²'], [-11, '10⁻¹¹'], [-10, '10⁻¹⁰']].forEach(function (d) {
-      add('text', { x: X(Math.pow(10, d[0])), y: H - M.b + 20, 'text-anchor': 'middle', 'class': 'tick' }, d[1]);
-    });
-    add('text', { x: W - M.r, y: H - 6, 'text-anchor': 'end', 'class': 'tick' }, 'Air density, kg/m³');
-    el.band = add('polygon', { 'class': 'band-fill' });
-    add('polyline', { points: pts(0).join(' '), 'class': 'quiet' });
-    add('polyline', { points: pts(8).join(' '), 'class': 'severe' });
-    el.now = add('polyline', { 'class': 'now' });
-    el.gap = add('line', { 'class': 'gap' });
-    el.q = add('circle', { r: 5, 'class': 'dot-quiet' });
-    el.n = add('circle', { r: 5, 'class': 'dot-now' });
-    // the two fixed curves are named on their outer sides; the moving one is named by its tip
-    add('text', { x: X(density(255, 0)) - 12, y: Y(255) + 4, 'text-anchor': 'end', 'class': 'name' }, 'Quiet, Kp 0');
-    add('text', { x: X(density(520, 8)) + 12, y: Y(520) + 4, 'class': 'name' }, 'Severe storm, Kp 8');
-    update();
-  }
-  function update() {
-    if (!W || !el.now) return;
-    var kp = st.kp, now = pts(kp), z = hover == null ? 400 : hover;
-    var a = density(z, 0), b = density(z, kp);
-    el.now.setAttribute('points', now.join(' '));
-    el.band.setAttribute('points', pts(0).concat(now.slice().reverse()).join(' '));
-    el.gap.setAttribute('x1', X(a)); el.gap.setAttribute('x2', X(b));
-    el.gap.setAttribute('y1', Y(z)); el.gap.setAttribute('y2', Y(z));
-    el.q.setAttribute('cx', X(a)); el.q.setAttribute('cy', Y(z));
-    el.n.setAttribute('cx', X(b)); el.n.setAttribute('cy', Y(z));
-    if (tip) {
-      tip.textContent = 'Now: ' + (b / a).toFixed(1) + '× at ' + z + ' km';
-      tip.style.transform = 'translate(' + Math.min(X(b) + 14, W - tip.offsetWidth - 4).toFixed(1) + 'px,' + Math.max(0, Y(z) - 40).toFixed(1) + 'px)';
-    }
-    each('[data-z]', function (td) {
-      var v = density(+td.dataset.z, td.dataset.col === 'now' ? kp : 0), e = Math.floor(Math.log(v) / Math.LN10);
-      td.textContent = (v / Math.pow(10, e)).toFixed(1) + ' × 10' + String(e).replace(/./g, function (c) { return c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; });
-    });
-  }
-  function move(e) {
-    var y = e.clientY - svg.getBoundingClientRect().top;
-    var z = Z0 + (H - M.b - y) / (H - M.t - M.b) * (Z1 - Z0);
-    hover = Math.round(Math.min(Z1, Math.max(Z0, z)) / 10) * 10; update();
-  }
-  svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', function () { hover = null; update(); });
-  var ro = new ResizeObserver(frame);
-  ro.observe(svg);
-  frame();
-  st.on(update);
 })();

@@ -9,6 +9,7 @@
 <meta name="author" content="Nikita Rozanov" />
 <link rel="canonical" href="https://nikitarozanov.com/" />
 <meta name="theme-color" content="#06080e" />
+<meta name="darkreader-lock">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
 <!-- Open Graph / social share -->
@@ -32,14 +33,13 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#work">Skip to content</a>
+<a class="skip" href="#about">Skip to content</a>
 
 <nav class="on-hero">
   <div class="nav-in">
     <a href="#top" class="brand"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 3C17 8 17 24 27 29" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="16" r="7" fill="currentColor"/></svg>Nikita Rozanov</a>
     <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="navLinks">Menu</button>
     <div class="nav-links" id="navLinks">
-      <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#path">Path</a>
       <a href="#projects">Projects</a>
@@ -83,34 +83,7 @@
 </header>
 
 <main>
-<section class="band" id="work">
-  <div class="wrap work-grid">
-    <div class="prose">
-      <h2>Solar storms make satellites fall faster</h2>
-      <p>When a solar storm reaches the Earth, it heats the upper atmosphere and the air expands outwards. A satellite in low orbit then flies through denser air and loses height faster than planned.</p>
-      <p>I am a <strong>physics research intern at Mission Space</strong>, a space weather company based in Luxembourg. I compare models of this air density with measurements from satellites, and I work on calibrating them so that they follow the storms better. I do this in Python.</p>
-      <p class="when">Since March 2026, remote</p>
-    </div>
-    <figure class="chart">
-      <figcaption>Air density above the Earth, in quiet and in storm</figcaption>
-      <div class="plot"><svg id="density" role="img" aria-label="Air density against height from 200 to 600 km. In a severe storm the air is about 1.3 times denser at 200 km and about 5 times denser at 600 km than on a quiet day."></svg><span class="tip" aria-hidden="true"></span></div>
-      <label class="kp"><span>Geomagnetic activity <b>Kp <span data-out="kp">2.0</span></b></span>
-        <input id="kpChart" type="range" min="0" max="9" step="0.1" value="2" data-kp></label>
-      <details><summary>Show the numbers</summary>
-        <table><thead><tr><th>Height</th><th>Quiet, kg/m³</th><th>Now, kg/m³</th></tr></thead><tbody>
-          <tr><th>200 km</th><td data-z="200" data-col="quiet"></td><td data-z="200" data-col="now"></td></tr>
-          <tr><th>300 km</th><td data-z="300" data-col="quiet"></td><td data-z="300" data-col="now"></td></tr>
-          <tr><th>400 km</th><td data-z="400" data-col="quiet"></td><td data-z="400" data-col="now"></td></tr>
-          <tr><th>500 km</th><td data-z="500" data-col="quiet"></td><td data-z="500" data-col="now"></td></tr>
-          <tr><th>600 km</th><td data-z="600" data-col="quiet"></td><td data-z="600" data-col="now"></td></tr>
-        </tbody></table>
-        <p class="fine">Diffusive equilibrium with a Bates temperature profile, heated by Jacchia's 1971 storm formula. An illustration, separate from my work at Mission Space.</p>
-      </details>
-    </figure>
-  </div>
-</section>
-
-<section class="band alt" id="about">
+<section class="band" id="about">
   <div class="wrap about-grid">
     <div class="prose big">
       <h2>About me</h2>
@@ -127,14 +100,14 @@
   </div>
 </section>
 
-<section class="band" id="path">
+<section class="band alt" id="path">
   <div class="wrap">
     <h2>Education and experience</h2>
     <ol class="tl">
       <li>
         <div class="tl-when">Mar 2026 to present<br>Luxembourg, remote</div>
         <div><h3>Mission Space</h3><p class="role">Physics Research Intern</p>
-        <p>Research on thermospheric density and satellite drag during geomagnetic storms: comparing empirical atmosphere models with satellite measurements and calibrating them.</p></div>
+        <p>Mission Space is a space weather company. I compare models of the air density in low orbit with measurements from satellites, and I work on calibrating them so that they follow solar storms better. I do this in Python.</p></div>
       </li>
       <li>
         <div class="tl-when">Sep 2024 to Jun 2028<br>Montréal, Canada</div>
@@ -150,7 +123,7 @@
   </div>
 </section>
 
-<section class="band alt" id="projects">
+<section class="band" id="projects">
   <div class="wrap">
     <h2>Projects</h2>
     <div class="proj-grid">
@@ -180,7 +153,7 @@
   </div>
 </section>
 
-<section class="band" id="photography">
+<section class="band alt" id="photography">
   <div class="wrap">
     <div class="head-row"><h2>Photography</h2><a href="photography.html" class="btn">Open the gallery</a></div>
     <div class="strip">
@@ -191,7 +164,7 @@
   </div>
 </section>
 
-<section class="band alt" id="contact">
+<section class="band" id="contact">
   <div class="wrap contact-grid">
     <div class="prose">
       <h2>Get in touch</h2>
