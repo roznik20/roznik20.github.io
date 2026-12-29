@@ -125,13 +125,14 @@
     add('text', { x: W - M.r, y: H - 6, 'text-anchor': 'end', 'class': 'tick' }, 'Air density, kg/m³');
     el.band = add('polygon', { 'class': 'band-fill' });
     add('polyline', { points: pts(0).join(' '), 'class': 'quiet' });
+    add('polyline', { points: pts(8).join(' '), 'class': 'severe' });
     el.now = add('polyline', { 'class': 'now' });
     el.gap = add('line', { 'class': 'gap' });
     el.q = add('circle', { r: 5, 'class': 'dot-quiet' });
     el.n = add('circle', { r: 5, 'class': 'dot-now' });
-    // names sit at opposite ends of the pair, where the curves are far enough apart to hold them
+    // the two fixed curves are named on their outer sides; the moving one is named by its tip
     add('text', { x: X(density(255, 0)) - 12, y: Y(255) + 4, 'text-anchor': 'end', 'class': 'name' }, 'Quiet, Kp 0');
-    el.name = add('text', { 'class': 'name' });
+    add('text', { x: X(density(520, 8)) + 12, y: Y(520) + 4, 'class': 'name' }, 'Severe storm, Kp 8');
     update();
   }
   function update() {
@@ -144,11 +145,9 @@
     el.gap.setAttribute('y1', Y(z)); el.gap.setAttribute('y2', Y(z));
     el.q.setAttribute('cx', X(a)); el.q.setAttribute('cy', Y(z));
     el.n.setAttribute('cx', X(b)); el.n.setAttribute('cy', Y(z));
-    el.name.setAttribute('x', X(density(500, kp)) + 14); el.name.setAttribute('y', Y(500) + 4);
-    el.name.textContent = 'Now, Kp ' + kp.toFixed(1);
     if (tip) {
-      tip.textContent = (b / a).toFixed(1) + '× denser at ' + z + ' km';
-      tip.style.transform = 'translate(' + Math.min(X(b) + 14, W - tip.offsetWidth - 4).toFixed(1) + 'px,' + (Y(z) - 15).toFixed(1) + 'px)';
+      tip.textContent = 'Now: ' + (b / a).toFixed(1) + '× at ' + z + ' km';
+      tip.style.transform = 'translate(' + Math.min(X(b) + 14, W - tip.offsetWidth - 4).toFixed(1) + 'px,' + Math.max(0, Y(z) - 40).toFixed(1) + 'px)';
     }
     each('[data-z]', function (td) {
       var v = density(+td.dataset.z, td.dataset.col === 'now' ? kp : 0), e = Math.floor(Math.log(v) / Math.LN10);

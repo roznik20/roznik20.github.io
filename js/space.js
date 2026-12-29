@@ -140,7 +140,7 @@
       // quieter where the text sits: uDim = centre x, centre y, reach, strength
       'float q=smoothstep(uDim.z,uDim.z*.35,length((v-uDim.xy)*vec2(1.,.8)))*uDim.w;c*=1.-q;' +
       'c=1.-exp(-c*1.2);c=pow(c,vec3(.4545*1.22));c=uBg+c*(1.-uBg);' +
-      'c=mix(uBg,c,smoothstep(.1,uFoot,v.y)*.94+.06);' +
+      'c=mix(uBg,c,smoothstep(.1,uFoot,v.y)*.94+.06);c=mix(c,uBg,smoothstep(.88,1.,v.y)*.55);' +
       'c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;o=vec4(c,1.);}']
   };
 

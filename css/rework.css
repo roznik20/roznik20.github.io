@@ -129,6 +129,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .prose.big p{font-size:clamp(18px,1.5vw,20px)}
 .prose .when,.role{color:var(--ink-3);font-size:15px}
 .work-grid,.about-grid,.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px clamp(40px,6vw,96px);align-items:center}
+.work-grid{align-items:start}
 .about-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end}
 @media(max-width:900px){.work-grid,.about-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -141,6 +142,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #density .name{fill:var(--ink);font:600 14px var(--body);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 #density .quiet{fill:none;stroke:var(--ink-3);stroke-width:2}
 #density .now{fill:none;stroke:var(--hot);stroke-width:2.5}
+#density .severe{fill:none;stroke:var(--hot);stroke-width:1.5;stroke-dasharray:2 5;stroke-linecap:round}
 #density .band-fill{fill:var(--hot);opacity:.16}
 #density .gap{stroke:var(--ink);stroke-width:1.5}
 #density circle{stroke:var(--bg);stroke-width:2}
