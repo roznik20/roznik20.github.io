@@ -1,9 +1,11 @@
 """
 Scans the photos/ directory, reads EXIF from any new images,
-auto-categorises them, and updates photos/manifest.json.
+auto-categorises them, and updates photos/manifest.json. It also makes the
+smaller WebP copies the site shows (photos/thumb and photos/medium).
+To add a photo, put the file in photos/ and push; the gallery page reads the manifest.
 
 Existing entries are preserved — user-set fields (title, location, category)
-are never overwritten. Only new files get appended.
+are never overwritten. Only new files get appended. Optional fields: "title", "alt".
 
 Categorisation heuristics (can be overridden manually in manifest.json):
   - ISO >= 1600 + exposure >= 4s  → astrophotography
@@ -19,6 +21,7 @@ from pathlib import Path
 PHOTOS_DIR = Path("photos")
 MANIFEST   = PHOTOS_DIR / "manifest.json"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+SIZES      = {"thumb": 900, "medium": 2000}   # longest side in pixels
 
 
 def categorise(hour: int, iso: float, exposure_sec: float) -> str:
@@ -94,6 +97,24 @@ def read_exif(path: Path) -> dict:
         return {}
 
 
+def make_copies(path: Path) -> tuple[int, int]:
+    """Write the missing WebP copies (without EXIF) and return the full size."""
+    from PIL import Image, ImageOps
+
+    with Image.open(path) as src:
+        img = ImageOps.exif_transpose(src).convert("RGB")
+    size = img.size
+    for folder, longest in SIZES.items():
+        out = PHOTOS_DIR / folder / (path.stem + ".webp")
+        if out.exists():
+            continue
+        out.parent.mkdir(exist_ok=True)
+        small = img.copy()
+        small.thumbnail((longest, longest), Image.LANCZOS)
+        small.save(out, quality=82, method=6)
+    return size
+
+
 def main():
     # Load existing manifest, keyed by filename
     existing: dict[str, dict] = {}
@@ -133,6 +154,7 @@ def main():
             "camera":   exif.get("camera", ""),
             "exif":     exif.get("exif",   ""),
         }
+        entry["w"], entry["h"] = make_copies(PHOTOS_DIR / filename)
         manifest.append(entry)
         added += 1
 

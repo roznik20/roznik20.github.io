@@ -2,34 +2,37 @@
   {
     "file": "DSF5827.jpg",
     "title": "",
-    "location": "Montreal",
+    "location": "Montréal",
     "date": "2026-03",
-    "category": "day",
+    "category": "street",
     "camera": "FUJIFILM X100VI",
     "exif": "23mm · f/5.6 · 1/800s · ISO 250",
     "w": 4870,
-    "h": 6087
+    "h": 6087,
+    "alt": "People crossing a snowy street under a traffic light"
   },
   {
     "file": "DSF5838.jpg",
     "title": "",
-    "location": "Montreal",
+    "location": "Montréal",
     "date": "2026-03",
-    "category": "day",
+    "category": "street",
     "camera": "FUJIFILM X100VI",
     "exif": "23mm · f/3.2 · 1/180s · ISO 250",
     "w": 4931,
-    "h": 7396
+    "h": 7396,
+    "alt": "A dark sports car covered in snow in a brick alley"
   },
   {
     "file": "manta.jpg",
     "title": "",
-    "location": "Comodo Islands, Indonesia",
+    "location": "Komodo Islands, Indonesia",
     "date": "",
-    "category": "day",
+    "category": "underwater",
     "camera": "",
     "exif": "",
     "w": 3984,
-    "h": 2988
+    "h": 2988,
+    "alt": "Manta ray seen from below in blue water"
   }
 ]
