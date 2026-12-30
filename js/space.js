@@ -234,7 +234,7 @@
   }
 
   /* ---------- render targets ---------- */
-  var fbos = [], w = 0, h = 0, cssW = 0, cssH = 0, scale = 1;
+  var fbos = [], w = 0, h = 0, cssW = 0, cssH = 0, scale = 1, broken = false;
   function target(tw, th) {
     var t = gl.createTexture(), f = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -246,16 +246,30 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     return { t: t, f: f, w: tw, h: th };
   }
+  function targets() {
+    var ok = true;
+    fbos = [];
+    for (var i = 0; i <= 5; i++) {
+      fbos.push(target(Math.max(2, w >> i), Math.max(2, h >> i)));
+      ok = ok && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    }
+    return ok;
+  }
   function resize() {
     cssW = host.clientWidth; cssH = host.clientHeight;
     var d = Math.min(window.devicePixelRatio || 1, 2) * scale;
     d = Math.min(d, Math.sqrt(4.2e6 / Math.max(1, cssW * cssH)));
-    var nw = Math.max(2, Math.round(cssW * d)), nh = Math.max(2, Math.round(cssH * d));
+    // browsers with fingerprint protection allow only small textures (2048 px in Firefox and Zen)
+    var dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096];
+    var most = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 2048, dims[0], dims[1]);
+    d = Math.min(d, most / Math.max(1, cssW, cssH));
+    var nw = Math.max(2, Math.floor(cssW * d)), nh = Math.max(2, Math.floor(cssH * d));
     if (nw === w && nh === h && fbos.length) return;
     w = canvas.width = nw; h = canvas.height = nh;
     fbos.forEach(function (f) { gl.deleteFramebuffer(f.f); gl.deleteTexture(f.t); });
-    fbos = [target(w, h)];
-    for (var i = 1; i <= 5; i++) fbos.push(target(Math.max(2, w >> i), Math.max(2, h >> i)));
+    broken = !targets();
+    if (broken && hdr) { hdr = false; broken = !targets(); }
+    if (broken) host.classList.remove('ready'); // the still image shows instead
     layout();
   }
 
@@ -344,7 +358,7 @@
     return u;
   }
   function draw(dt) {
-    if (!fbos.length || gl.isContextLost()) return;
+    if (!fbos.length || broken || gl.isContextLost()) return;
     T += dt;
     var want = storm.kp / 9;
     k += (want - k) * (dt ? 1 - Math.exp(-dt * 6) : 1);
